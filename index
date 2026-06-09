@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Industri Dashboard 2025-2026</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .header { text-align: center; margin-bottom: 20px; color: #333; }
+        .dashboard-container { display: flex; gap: 20px; flex-wrap: wrap; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 20px; flex: 1; min-width: 300px; }
+        #map { height: 400px; width: 100%; border-radius: 8px; }
+        canvas { max-height: 400px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Latihan Industri (FFAR) Dashboard</h1>
+        <p>Sesi Akademik 2025-2026 Placement Overview</p>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="card" style="flex: 2; min-width: 500px;">
+            <h3>Student Placements Across Malaysia</h3>
+            <div id="map"></div>
+        </div>
+
+        <div class="card">
+            <h3>Placements by Industry Sector</h3>
+            <canvas id="sectorChart"></canvas>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Data injected from your uploaded CSV
+        const stateData = [
+            {"State": "Kedah", "Count": 1, "Lat": 6.1184, "Lng": 100.3683}, 
+            {"State": "Terengganu", "Count": 1, "Lat": 5.3117, "Lng": 103.1324}, 
+            {"State": "Negeri Sembilan", "Count": 2, "Lat": 2.7258, "Lng": 101.9424}, 
+            {"State": "Melaka", "Count": 3, "Lat": 2.1896, "Lng": 102.2501}, 
+            {"State": "Sabah", "Count": 3, "Lat": 5.9788, "Lng": 116.0753}, 
+            {"State": "Sarawak", "Count": 4, "Lat": 1.5533, "Lng": 110.344}, 
+            {"State": "Pulau Pinang", "Count": 4, "Lat": 5.4141, "Lng": 100.3288}, 
+            {"State": "Kelantan", "Count": 6, "Lat": 6.1254, "Lng": 102.2381}, 
+            {"State": "Johor", "Count": 6, "Lat": 1.4927, "Lng": 103.7414}, 
+            {"State": "Perak", "Count": 7, "Lat": 4.5921, "Lng": 101.0901}, 
+            {"State": "Pahang", "Count": 8, "Lat": 3.8126, "Lng": 103.3256}, 
+            {"State": "Selangor", "Count": 10, "Lat": 3.0738, "Lng": 101.5183}, 
+            {"State": "Kuala Lumpur", "Count": 27, "Lat": 3.139, "Lng": 101.6869}
+        ];
+
+        const sectorData = [
+            {"Sector": "MNC", "Count": 1}, 
+            {"Sector": "Research Institute", "Count": 1}, 
+            {"Sector": "Medical Centre", "Count": 2}, 
+            {"Sector": "Private Hospital", "Count": 4}, 
+            {"Sector": "Industry", "Count": 6}, 
+            {"Sector": "Community Pharmacy", "Count": 68}
+        ];
+
+        // 1. Initialize the Map centered on Malaysia
+        const map = L.map('map').setView([4.2105, 108.9758], 5);
+
+        // Add map tiles (the actual map imagery)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Add circles for each state based on student count
+        stateData.forEach(state => {
+            // Make the circle radius larger based on student count
+            let radius = state.Count * 2500; 
+            if (radius < 10000) radius = 10000; // minimum visible size
+
+            L.circle([state.Lat, state.Lng], {
+                color: '#2b8cbe',
+                fillColor: '#7bccc4',
+                fillOpacity: 0.7,
+                radius: radius
+            })
+            .bindPopup(`<b>${state.State}</b><br>Students: ${state.Count}`)
+            .addTo(map);
+        });
+
+        // 2. Initialize the Bar Chart for Industries
+        const ctx = document.getElementById('sectorChart').getContext('2d');
+        const labels = sectorData.map(s => s.Sector);
+        const data = sectorData.map(s => s.Count);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Number of Students',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Makes it a horizontal bar chart
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
